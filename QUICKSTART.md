@@ -14,7 +14,7 @@ do not change it for local dev.
 Your `DATABASE_URL` for local dev:
 
 ```
-postgres://pulse:pulse@localhost:55432/pulse
+postgres://localhost:55432/pulse
 ```
 
 ## 2. Install dependencies and apply migrations
@@ -29,7 +29,7 @@ bun run migrate
 Minimum `.env.local` values:
 
 ```
-DATABASE_URL=postgres://pulse:pulse@localhost:55432/pulse
+DATABASE_URL=postgres://localhost:55432/pulse
 SUPABASE_URL=https://<your-project>.supabase.co
 SUPABASE_ANON_KEY=<anon-key>
 ```
