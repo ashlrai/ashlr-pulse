@@ -2,7 +2,7 @@
  * db.ts — singleton Postgres pool.
  *
  * DATABASE_URL selects the connection. In docker-compose dev the server
- * reaches postgres at postgres://pulse:pulse@localhost:5432/pulse.
+ * reaches postgres at postgres://localhost:5432/pulse.
  *
  * postgres-js rather than pg because it's sharper on types and has a
  * smaller surface for what we need (simple parameterized queries +
@@ -19,7 +19,7 @@ export function sql(): postgres.Sql {
   if (!url) {
     throw new Error(
       "DATABASE_URL is not set. In dev: `docker-compose up postgres` and set " +
-      "DATABASE_URL=postgres://pulse:pulse@localhost:5432/pulse",
+      "DATABASE_URL=postgres://localhost:5432/pulse",
     );
   }
   _sql = postgres(url, {
