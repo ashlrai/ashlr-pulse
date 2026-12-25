@@ -1,5 +1,7 @@
 # Ashlr Pulse
 
+> **Project direction:** Ashlr's work now continues in [Spool](https://github.com/ashlrai/spool). This repository remains public and usable; the instructions below describe this project.
+
 > **The shared mission control for agentic-engineering teams.**
 > What you're building, what your cofounder is building, what the agents are doing —
 > across every repo, with visibility you actually control.
