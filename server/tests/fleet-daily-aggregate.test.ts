@@ -237,6 +237,7 @@ describe.skipIf(!HAS_DB)("fleet_daily_aggregate — concurrent upsert + stale ov
   // We test with a throwaway org seeded directly in the DB.
   let orgId: string;
   let userId: string;
+  let yesterdayStr: string;
 
   // Lazily resolved after skipIf guard — only imported when DB is available.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -260,14 +261,17 @@ describe.skipIf(!HAS_DB)("fleet_daily_aggregate — concurrent upsert + stale ov
     userId = me.id;
     orgId = await ensureDefaultOrg(userId, email);
 
-    // Seed two ashlr-fleet activity_event rows for yesterday so the aggregate
-    // query has something to compute.
+    // Capture one UTC calendar day for both fixture rows and assertions.
+    // Relative hour offsets can land on different days near UTC midnight.
+    const yesterday = new Date();
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+    yesterdayStr = yesterday.toISOString().slice(0, 10);
     await db`
       INSERT INTO activity_event
         (ts, user_id, session_id, source, repo_name, fleet_event, fleet_outcome, cost_millicents)
       VALUES
-        (NOW() - INTERVAL '25 hours', ${userId}, 's-agg-1', 'ashlr-fleet', 'acme/agg', 'proposal', 'applied',  10_000),
-        (NOW() - INTERVAL '26 hours', ${userId}, 's-agg-1', 'ashlr-fleet', 'acme/agg', 'proposal', 'rejected', 10_000)
+        (${`${yesterdayStr}T12:00:00.000Z`}::timestamptz, ${userId}, 's-agg-1', 'ashlr-fleet', 'acme/agg', 'proposal', 'applied',  10_000),
+        (${`${yesterdayStr}T13:00:00.000Z`}::timestamptz, ${userId}, 's-agg-1', 'ashlr-fleet', 'acme/agg', 'proposal', 'rejected', 10_000)
     `;
   });
 
@@ -293,11 +297,6 @@ describe.skipIf(!HAS_DB)("fleet_daily_aggregate — concurrent upsert + stale ov
   });
 
   test("stale row is overwritten by a fresh refresh", async () => {
-
-    // The yesterday date string.
-    const yesterday = new Date();
-    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-    const yesterdayStr = yesterday.toISOString().slice(0, 10);
 
     // Seed a stale row with computed_at far in the past and wrong proposal count.
     await db`
